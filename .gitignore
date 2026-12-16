@@ -4,6 +4,7 @@ data/
 !pyproject.toml
 !examples/sample_data/*.json
 !src/fanqie_index/sample_data/*.json
+!web-react/*.json
 
 # Python
 __pycache__/
