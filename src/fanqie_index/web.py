@@ -142,8 +142,12 @@ def _api_heat(q: dict) -> dict:
 def _api_trend(q: dict) -> dict:
     prefix, gender = _channel_gender(q.get("channel", "female"))
     rank_type = q.get("rank", "read")
-    files = sorted(f for f in S.snapshot_files() if f.name.startswith(f"fanqie_{prefix}_{rank_type}_") or
-                   (not prefix and rank_type in f.name))
+    files = sorted(
+        (f for f in S.snapshot_files()
+         if f.name.startswith(f"fanqie_{prefix}_{rank_type}_")
+         or (not prefix and rank_type in f.name)),
+        key=lambda f: f.name,
+    )
     if len(files) < 2:
         return {"available": False, "hint": "趋势差分需要至少两份同一榜单的快照（不同日期）"}
     now = S.load_books(files[-1])

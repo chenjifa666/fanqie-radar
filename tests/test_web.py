@@ -73,6 +73,32 @@ def test_api_trend(server):
         assert "entered" in d and "dropped" in d and "moved" in d
 
 
+def test_api_trend_orders_snapshots_by_filename(monkeypatch, tmp_path):
+    sample_dir = tmp_path / "src"
+    local_dir = tmp_path / "data"
+    old = sample_dir / "fanqie_female_read_ranks_20260906.json"
+    new = local_dir / "fanqie_female_read_ranks_20261215.json"
+
+    monkeypatch.setattr(W.S, "snapshot_files", lambda: [old, new])
+    monkeypatch.setattr(
+        W.S,
+        "load_books",
+        lambda f: [
+            {
+                "book_id": "20261215" if f.name.endswith("20261215.json") else "20260906",
+                "title": f.stem,
+                "reads": 100,
+            }
+        ],
+    )
+
+    result = W._api_trend({"channel": "female", "rank": "read", "top": "30"})
+
+    assert result["available"] is True
+    assert result["now_date"].endswith("20261215.json")
+    assert result["prev_date"].endswith("20260906.json")
+
+
 def test_api_hotwords(server):
     st, body = _get(server, "/api/hotwords")
     assert json.loads(body)["count"] >= 1

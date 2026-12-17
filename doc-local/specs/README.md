@@ -53,6 +53,7 @@ YYYY-MM-DD-<topic>.md
 
 | 文档 | 内容 | 状态 |
 |---|---|---|
-| [2026-12-16-react-spa-architecture.md](./2026-12-16-react-spa-architecture.md) | 前端 React SPA 改造方案 | 已确认，待实施 |
+| [2026-12-16-react-spa-architecture.md](./2026-12-16-react-spa-architecture.md) | 前端 React SPA 改造方案 | Phase 1 已实施 |
+| [2026-12-17-local-json-data-integration.md](./2026-12-17-local-json-data-integration.md) | React 看板本地 JSON 数据接入 | 已实施 |
 | [2026-12-16-data-platform-roadmap.md](./2026-12-16-data-platform-roadmap.md) | 多平台小说数据中台演进方案 | 规划中 |
 

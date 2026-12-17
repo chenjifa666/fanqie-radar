@@ -1,6 +1,6 @@
 # React SPA 前端改造方案
 
-- 状态：已确认，待实施
+- 状态：Phase 1 已实施
 - 更新日期：2026-12-16
 - 适用范围：`web/` 看板前端及其与 Python API 的集成方式
 - 关联文档：[多平台数据中台演进方案](./2026-12-16-data-platform-roadmap.md)
@@ -177,7 +177,7 @@ TanStack Query 管理所有服务端状态：
 - 开启 React Compiler，避免手写无意义的 `useMemo` / `useCallback`。
 - 首屏书卡按需渲染；如果 300 本以上明显卡顿，再引入 `@tanstack/react-virtual`。
 - 搜索输入做 200–300ms 防抖。
-- 分类分组和卡片组件保持稳定 key，避免整列表重排。
+- 书卡网格使用稳定的 `book_id` key，切换品类 tab 时避免整列表重排。
 - 构建产物目标：JavaScript gzip 后小于 100KB（不含字体和图片）。
 
 ## 9. 迁移阶段
@@ -193,7 +193,7 @@ TanStack Query 管理所有服务端状态：
 
 - 接入 `/api/meta`、`/api/books`。
 - 实现频道、榜单、品类、状态、在读门槛、搜索和排序。
-- 实现书卡网格和分类分组。
+- 实现书卡网格；品类使用 tab 直接筛选，不做锚点滚动和分类分组。
 - 验收：切换筛选条件后数据正确刷新，700+ 本书可正常浏览。
 
 ### Phase 3：分析与详情
@@ -238,4 +238,25 @@ TanStack Query 管理所有服务端状态：
 - Playwright 覆盖首页加载、筛选切换、详情打开和扫榜弹窗。
 - Python 包的静态资源打包路径正确，干净环境安装后可直接使用。
 - 文档、README 和启动参数说明同步更新。
+
+## 12. 实施记录
+
+### 2026-12-17：Phase 1 工程骨架
+
+- 已创建 `web-react/`，采用 Vite 8.4.4、React 19.3.1、TypeScript 7.0.2。
+- 已配置 Tailwind CSS 4、shadcn 配置文件和 Base UI 1.9.0 依赖。
+- 已启用 Babel React Compiler 预设。
+- 已配置 `@/*` 路径别名。
+- 已将 `/api` 和 `/static` 开发代理指向 `http://127.0.0.1:8401`，并支持
+  `FANQIE_API_PROXY` 覆盖。
+- 已接入 React Router 8.5.4、TanStack Query 5 和 Zustand 5。
+- 已实现桌面侧栏、顶部工具栏、总览页、占位页和移动端折叠侧栏。
+- 已在 1280px 与 768px 视口完成浏览器验证，路由切换和侧栏开合正常，控制台无错误。
+- `npm run typecheck`、`npm run lint` 和 `npm run build` 均通过。
+
+当前限制：
+
+- 页面尚未请求真实 API，统计和图表仍为占位状态。
+- 构建产物仍输出到 `web-react/dist`，尚未接入 Python 静态托管。
+- React Router 8 要求 Node.js `>= 22.22.0`。
 
