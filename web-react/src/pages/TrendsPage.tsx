@@ -56,6 +56,49 @@ export function TrendsPage() {
         )}
       </section>
 
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>书名热词</CardTitle>
+            <CardDescription>
+              当前榜单书名中高频出现的题材与套路词。
+            </CardDescription>
+          </div>
+          <Flame className="size-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent className="pt-2">
+          {hotwords.isLoading && (
+            <LoadingState label="正在统计热词…" className="min-h-28" />
+          )}
+          {hotwords.isError && (
+            <ErrorState
+              message={hotwords.error.message}
+              onRetry={() => hotwords.refetch()}
+              className="min-h-28"
+            />
+          )}
+          {hotwords.isSuccess && (
+            <div className="flex flex-wrap gap-2">
+              {hotwords.data.items.map((item, index) => (
+                <span
+                  key={item.word}
+                  className={
+                    index < 5
+                      ? 'inline-flex h-8 items-center rounded-full bg-accent px-3 text-xs font-medium text-accent-foreground'
+                      : 'inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-xs text-muted-foreground'
+                  }
+                >
+                  {item.word}
+                  <span className="ml-1.5 tabular-nums opacity-55">
+                    {item.count}
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {trend.isLoading && <LoadingState label="正在计算榜单趋势…" />}
       {trend.isError && (
         <ErrorState
@@ -144,49 +187,6 @@ export function TrendsPage() {
           </section>
         </>
       )}
-
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>书名热词</CardTitle>
-            <CardDescription>
-              当前榜单书名中高频出现的题材与套路词。
-            </CardDescription>
-          </div>
-          <Flame className="size-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent className="pt-2">
-          {hotwords.isLoading && (
-            <LoadingState label="正在统计热词…" className="min-h-28" />
-          )}
-          {hotwords.isError && (
-            <ErrorState
-              message={hotwords.error.message}
-              onRetry={() => hotwords.refetch()}
-              className="min-h-28"
-            />
-          )}
-          {hotwords.isSuccess && (
-            <div className="flex flex-wrap gap-2">
-              {hotwords.data.items.map((item, index) => (
-                <span
-                  key={item.word}
-                  className={
-                    index < 5
-                      ? 'inline-flex h-8 items-center rounded-full bg-accent px-3 text-xs font-medium text-accent-foreground'
-                      : 'inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-xs text-muted-foreground'
-                  }
-                >
-                  {item.word}
-                  <span className="ml-1.5 tabular-nums opacity-55">
-                    {item.count}
-                  </span>
-                </span>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
 
       <BookDetailDialog
         bookId={openBookId}

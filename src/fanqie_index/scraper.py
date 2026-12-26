@@ -77,7 +77,8 @@ _USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:126.0) Gecko/20100101 Firefox/126.0",
 ]
 
-_STATE_RE = re.compile(r"window\.__INITIAL_STATE__\s*=\s*(\{.*?\})\s*;?\s*</script>", re.DOTALL)
+_STATE_ASSIGN_RE = re.compile(r"window\.__INITIAL_STATE__\s*=\s*")
+_JS_UNDEF_RE = re.compile(r'("(?:\\.|[^"\\])*")|\bundefined\b')
 
 
 def _extract_bookid(url: str) -> str:
@@ -102,18 +103,18 @@ def _fetch(url: str, timeout: int = 15) -> str:
 
 
 def _parse_state(html: str) -> dict:
-    """从 HTML 中提取 window.__INITIAL_STATE__ JSON。"""
-    m = _STATE_RE.search(html)
+    """从 HTML 中提取 window.__INITIAL_STATE__ JSON（兼容含分号、JS undefined 与尾随 IIFE）。"""
+    m = _STATE_ASSIGN_RE.search(html or "")
     if not m:
-        m2 = re.search(r"window\.__INITIAL_STATE__\s*=\s*(\{.*?\})\s*;", html, re.DOTALL)
-        if not m2:
-            return {}
-        try:
-            return json.loads(m2.group(1))
-        except Exception:
-            return {}
+        return {}
+    end = html.find("</script>", m.end())
+    raw = (html[m.end():end] if end != -1 else html[m.end():]).lstrip()
+    if not raw.startswith("{"):
+        return {}
+    cleaned = _JS_UNDEF_RE.sub(lambda match: match.group(1) or "null", raw)
     try:
-        return json.loads(m.group(1))
+        obj, _ = json.JSONDecoder().raw_decode(cleaned)
+        return obj if isinstance(obj, dict) else {}
     except Exception:
         return {}
 
@@ -129,6 +130,15 @@ def _extract_categories(state: dict, gender: int, rank_type: int) -> list[dict]:
             cname = c.get("category_name") or c.get("categoryName") or ""
             if cname and cid:
                 cats.append({"name": cname, "id": cid})
+        if not cats:
+            gkey = "female" if gender == 0 else "male"
+            rct = rank.get("rankCategoryTypeList") or {}
+            for c in (rct.get(gkey) or []):
+                if isinstance(c, dict):
+                    cid = str(c.get("id") or c.get("category_id") or c.get("categoryId") or "")
+                    cname = c.get("name") or c.get("category_name") or c.get("categoryName") or ""
+                    if cname and cid:
+                        cats.append({"name": cname, "id": cid})
     except Exception:
         pass
 

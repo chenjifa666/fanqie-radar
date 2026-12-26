@@ -1,0 +1,14 @@
+{
+  "name": "fanqie-radar",
+  "private": true,
+  "description": "番茄雷达前后端统一启动入口",
+  "scripts": {
+    "dev": "node -e \"const { spawn, execSync } = require('node:child_process'); const run = (s) => spawn('npm', ['run', s], { stdio: 'inherit', shell: true }); const procs = [run('dev:api'), run('dev:web')]; const stop = (code) => { for (const p of procs) { if (!p.pid || p.exitCode !== null) continue; if (process.platform === 'win32') { try { execSync('taskkill /F /T /PID ' + p.pid, { stdio: 'ignore' }); } catch {} } else { try { p.kill('SIGTERM'); } catch {} } } process.exit(code); }; process.on('SIGINT', () => stop(0)); process.on('SIGTERM', () => stop(0)); for (const p of procs) p.on('exit', (c) => stop(c ?? 0));\"",
+    "dev:web": "npm --prefix web-react run dev",
+    "dev:api": "node -e \"const { spawn, spawnSync } = require('node:child_process'); const fs = require('node:fs'); const path = require('node:path'); const win = process.platform === 'win32'; const la = process.env.LOCALAPPDATA || ''; const cands = [process.env.PYTHON && [process.env.PYTHON, []], [path.join(process.cwd(), win ? '.venv/Scripts/python.exe' : '.venv/bin/python'), []], ['python3', []], ['python', []], ['py', ['-3']], win && [path.join(la, 'Programs/Python/Python312/python.exe'), []], win && [path.join(la, 'Programs/Python/Python313/python.exe'), []], win && [path.join(la, 'Programs/Python/Python311/python.exe'), []], win && [path.join(la, 'Programs/Python/Python310/python.exe'), []], win && [path.join(la, 'Programs/Python/Launcher/py.exe'), ['-3']]].filter(Boolean); let py = null; for (const [cmd, args] of cands) { if ((cmd.includes(path.sep) || cmd.includes('/')) && !fs.existsSync(cmd)) continue; const r = spawnSync(cmd, [...args, '-c', 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'], { stdio: 'ignore' }); if (r.status === 0) { py = [cmd, args]; break; } } if (!py) { console.error('Python 3.10+ not found'); process.exit(1); } const env = { ...process.env, PYTHONPATH: [path.resolve('src'), process.env.PYTHONPATH].filter(Boolean).join(path.delimiter) }; const child = spawn(py[0], [...py[1], '-m', 'fanqie_index.web', ...process.argv.slice(1)], { stdio: 'inherit', env }); process.on('SIGINT', () => {}); process.on('SIGTERM', () => { try { child.kill('SIGTERM'); } catch {} }); child.on('exit', (c) => process.exit(c ?? 0));\" --",
+    "build": "npm --prefix web-react run build",
+    "typecheck": "npm --prefix web-react run typecheck",
+    "lint": "npm --prefix web-react run lint",
+    "install:web": "npm --prefix web-react install"
+  }
+}
